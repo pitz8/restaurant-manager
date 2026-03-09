@@ -1,0 +1,40 @@
+<?php
+
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\RestaurantController;
+use App\Http\Controllers\MenuController;
+use App\Http\Controllers\DashboardController;
+use Illuminate\Support\Facades\Route;
+
+Route::get('/', function () {
+    return view('welcome');
+});
+
+Route::middleware(['auth'])->group(function () {
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('/dashboard/menu', [MenuController::class, 'edit'])->name('menu.edit');
+
+    Route::post('/dashboard/categories/reorder', [MenuController::class, 'reorderCategories'])->name('categories.reorder');
+    Route::post('/dashboard/restaurant/theme', [DashboardController::class, 'updateTheme'])->name('restaurant.update-theme');
+    
+    // Categories
+    Route::post('/dashboard/categories', [MenuController::class, 'storeCategory'])->name('categories.store');
+    Route::delete('/dashboard/categories/{category}', [MenuController::class, 'destroyCategory'])->name('categories.destroy');
+
+    // Items
+    Route::post('/dashboard/items', [MenuController::class, 'storeItem'])->name('items.store');
+    Route::delete('/dashboard/items/{item}', [MenuController::class, 'destroyItem'])->name('items.destroy');
+});
+
+Route::middleware('auth')->group(function () {
+    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+});
+
+require __DIR__ . '/auth.php';
+
+// Public restaurant routes
+Route::get('/r/{restaurant:slug}', [RestaurantController::class, 'show']);
+Route::get('/r/{restaurant:slug}/menu', [MenuController::class, 'show'])->name('restaurant.menu');
+Route::get('/r/{restaurant:slug}/qr', [RestaurantController::class, 'qr'])->name('restaurant.qr');
