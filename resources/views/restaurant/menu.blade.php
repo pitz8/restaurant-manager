@@ -12,6 +12,10 @@
         rel="stylesheet">
 
     <style>
+        * {
+            user-select: none;
+        }
+
         /* Force CSS overrides for themes */
         .theme-elegant {
             font-family: 'Playfair Display', serif !important;
