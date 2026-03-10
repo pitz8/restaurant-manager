@@ -2,52 +2,74 @@
 <html lang="en">
 
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ $restaurant->name }} - Menu</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+
     <link
         href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Space+Mono&family=Inter:wght@400;700;900&family=Cormorant+Garamond:ital,wght@0,600;1,600&family=Montserrat:wght@900&family=Outfit:wght@300;800&family=Courier+Prime&display=swap"
         rel="stylesheet">
 
     <style>
-        /* New Premium Theme Definitions */
+        /* Force CSS overrides for themes */
+        .theme-elegant {
+            font-family: 'Playfair Display', serif !important;
+        }
+
+        .theme-paper {
+            font-family: 'Cormorant Garamond', serif !important;
+            background-image: url('https://www.transparenttextures.com/patterns/p6.png') !important;
+        }
+
+        .theme-retro {
+            font-family: 'Space Mono', monospace !important;
+        }
+
+        .theme-modern {
+            font-family: 'Inter', sans-serif !important;
+        }
+
         .theme-midnight {
-            font-family: 'Outfit', sans-serif;
-            background: linear-gradient(180deg, #020617 0%, #0f172a 100%);
+            font-family: 'Outfit', sans-serif !important;
         }
 
         .theme-botanical {
-            font-family: 'Cormorant Garamond', serif;
-            background-color: #f1f5f1;
+            font-family: 'Cormorant Garamond', serif !important;
         }
 
         .theme-neon {
-            font-family: 'Montserrat', sans-serif;
-            background-color: #000;
+            font-family: 'Montserrat', sans-serif !important;
+            text-shadow: 0 0 8px rgba(217, 70, 239, 0.5);
         }
 
         .theme-bistro {
-            font-family: 'Courier Prime', monospace;
-            background-color: #fff;
-            border: 20px solid #f8f8f8;
+            font-family: 'Courier Prime', monospace !important;
         }
 
-        /* Glassmorphism for Neon */
-        .neon-card {
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            backdrop-filter: blur(10px);
+        .neon-border {
+            border: 1px solid rgba(217, 70, 239, 0.4);
+            box-shadow: 0 0 15px rgba(217, 70, 239, 0.2);
         }
     </style>
 </head>
 
-<body
-    class="min-h-screen transition-all duration-700 
-    @if ($restaurant->theme == 'elegant') theme-elegant text-amber-200 
-    @elseif($restaurant->theme == 'retro') theme-retro bg-orange-50 text-stone-900 
-    @elseif($restaurant->theme == 'paper') theme-paper text-stone-800 
-    @elseif($restaurant->theme == 'midnight') theme-midnight text-slate-100
-    @elseif($restaurant->theme == 'botanical') theme-botanical text-green-900
-    @elseif($restaurant->theme == 'neon') theme-neon text-fuchsia-500
-    @elseif($restaurant->theme == 'bistro') theme-bistro text-red-700
-    @else theme-modern bg-white text-slate-900 @endif">
+@php
+    // Mapping themes to their specific Background & Text colors
+    $themeStyles = [
+        'modern' => 'background: #ffffff; color: #0f172a;',
+        'elegant' => 'background: radial-gradient(circle at top, #1e293b 0%, #020617 100%); color: #fde68a;',
+        'retro' => 'background: #fff7ed; color: #431407;',
+        'paper' => 'background: #fdfaf3; color: #1c1917;',
+        'midnight' => 'background: #020617; color: #f8fafc;',
+        'botanical' => 'background: #f0f4f0; color: #064e3b;',
+        'neon' => 'background: #000000; color: #d946ef;',
+        'bistro' => 'background: #ffffff; color: #b91c1c; border: 12px double #b91c1c;',
+    ];
+    $currentStyle = $themeStyles[$restaurant->theme] ?? $themeStyles['modern'];
+@endphp
+
+<body class="min-h-screen transition-all duration-500 theme-{{ $restaurant->theme }}" style="{{ $currentStyle }}">
 
     <div class="max-w-xl mx-auto px-6 py-12">
         <header class="text-center mb-16">
@@ -73,7 +95,7 @@
         </header>
 
         {{-- Items Loop --}}
-        @foreach ($menu->categories as $category)
+        @foreach ($menu->categories()->orderBy('position')->get() as $category)
             <section class="mb-14">
                 <h2
                     class="text-xl font-bold mb-8 @if ($restaurant->theme == 'bistro') border-double border-b-4 border-red-700 @else border-b border-current @endif pb-2 opacity-90 uppercase tracking-widest">
@@ -81,18 +103,40 @@
                 </h2>
 
                 <div class="space-y-10">
-                    @foreach ($category->items as $item)
+                    @foreach ($category->items()->orderBy('position')->get() as $item)
+                        @if ($item->is_available == false)
+                            @continue
+                        @endif
+
                         <div
                             class="@if ($restaurant->theme == 'neon') neon-card p-4 rounded-lg shadow-[0_0_10px_rgba(217,70,239,0.2)] @endif transition-transform">
                             <div class="flex justify-between items-baseline gap-2">
                                 <h3
                                     class="font-bold text-lg leading-tight uppercase @if ($restaurant->theme == 'midnight') tracking-wide @endif">
-                                    {{ $item->name }}</h3>
+                                    {{ $item->name }}
+                                </h3>
+                                {{-- Render Tags for Customers --}}
+                                <div class="flex flex-wrap gap-1 mt-1">
+                                    @if (is_array($item->tags) && count($item->tags) > 0)
+                                        @foreach ($item->tags as $tag)
+                                            @php
+                                                // Look up the colors from the Model, fallback to gray if not found
+                                                $colors =
+                                                    \App\Models\MenuItem::AVAILABLE_TAGS[$tag] ??
+                                                    'bg-slate-50 text-slate-500 border-slate-100';
+                                            @endphp
+
+                                            <span
+                                                class="{{ $colors }} text-[8px] px-1.5 py-0.5 rounded font-black uppercase tracking-tighter border">
+                                                {{ $tag }}
+                                            </span>
+                                        @endforeach
+                                    @endif
+                                </div>
                                 <div
                                     class="flex-grow border-b @if ($restaurant->theme == 'retro') border-dashed @else border-dotted @endif border-current opacity-20 mb-1">
                                 </div>
-                                <span
-                                    class="font-black text-lg @if ($restaurant->theme == 'neon') text-cyan-400 @endif">
+                                <span class="font-black text-lg @if ($restaurant->theme == 'neon') text-cyan-400 @endif">
                                     ${{ number_format($item->price, 2) }}
                                 </span>
                             </div>

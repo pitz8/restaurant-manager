@@ -16,14 +16,19 @@ Route::middleware(['auth'])->group(function () {
 
     Route::post('/dashboard/categories/reorder', [MenuController::class, 'reorderCategories'])->name('categories.reorder');
     Route::post('/dashboard/restaurant/theme', [DashboardController::class, 'updateTheme'])->name('restaurant.update-theme');
-    
+
     // Categories
     Route::post('/dashboard/categories', [MenuController::class, 'storeCategory'])->name('categories.store');
     Route::delete('/dashboard/categories/{category}', [MenuController::class, 'destroyCategory'])->name('categories.destroy');
 
     // Items
     Route::post('/dashboard/items', [MenuController::class, 'storeItem'])->name('items.store');
+
+    Route::put('/dashboard/items/{item}', [MenuController::class, 'updateItem'])->name('items.update');
     Route::delete('/dashboard/items/{item}', [MenuController::class, 'destroyItem'])->name('items.destroy');
+    Route::post('/dashboard/items/{item}/toggle', [MenuController::class, 'toggleStatus'])->name('items.toggle');
+    Route::post('/dashboard/items/{item}/toggleAvailability', [MenuController::class, 'toggleAvailability'])->name('items.toggleAvailability');
+    Route::post('/dashboard/items/reorder', [MenuController::class, 'reorderItems'])->name('items.reorder');
 });
 
 Route::middleware('auth')->group(function () {

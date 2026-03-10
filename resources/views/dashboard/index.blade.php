@@ -58,7 +58,7 @@
                         <h3 class="text-xs font-black text-gray-400 uppercase tracking-[0.2em] mb-6">Visual Identity</h3>
 
                         <form action="{{ route('restaurant.update-theme') }}" method="POST"
-                            class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                            class="grid grid-cols-2 lg:grid-cols-2 gap-3">
                             @csrf
                             @php
                                 $allThemes = [
@@ -75,7 +75,6 @@
 
                             @foreach ($allThemes as $style => $info)
                                 <button type="submit" name="theme" value="{{ $style }}"
-                                    @mouseenter="preview = '{{ $style }}'" @mouseleave="preview = selected"
                                     class="relative flex flex-col p-4 rounded-xl border-2 transition-all text-left group
             {{ $restaurant->theme == $style ? 'border-indigo-600 bg-indigo-50' : 'border-gray-100 hover:border-indigo-200' }}">
 
@@ -97,9 +96,7 @@
                     </div>
 
                     <div class="p-4 bg-indigo-900 rounded-xl text-white shadow-lg">
-                        <p class="text-xs font-bold opacity-80 uppercase tracking-tighter">Pro Tip</p>
-                        <p class="text-sm">Hover over a style to see the live preview on the right. Click a style to save it
-                            permanently.</p>
+                        <p class="text-xs font-bold opacity-80 uppercase tracking-tighter">Live Preview</p>
                     </div>
                 </div>
 
@@ -146,61 +143,6 @@
                     </div>
                 </div>
             </div>
-
-            <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-                <div class="px-6 py-4 bg-gray-50 border-b border-gray-100">
-                    <h3 class="font-black text-gray-800 uppercase tracking-tight">Kitchen Availability</h3>
-                    <p class="text-xs text-gray-500 italic">Toggle "In Stock" status for customers instantly.</p>
-                </div>
-
-                <div class="divide-y divide-gray-100">
-                    @forelse($menu->items as $item)
-                        <div class="p-4 flex items-center justify-between hover:bg-indigo-50/30 transition">
-                            <div class="flex items-center space-x-4">
-                                @if ($item->image)
-                                    <img src="{{ $item->image }}" class="w-12 h-12 rounded-lg object-cover">
-                                @else
-                                    <div
-                                        class="w-12 h-12 bg-gray-100 rounded-lg flex items-center justify-center text-[10px] text-gray-400">
-                                        NO IMG</div>
-                                @endif
-                                <div>
-                                    <h4 class="font-bold text-gray-800">{{ $item->name }}</h4>
-                                    <p class="text-xs text-indigo-600 font-mono">${{ number_format($item->price, 2) }}</p>
-                                </div>
-                            </div>
-
-                            <label class="relative inline-flex items-center cursor-pointer">
-                                <input type="checkbox" class="sr-only peer" {{ $item->is_available ? 'checked' : '' }}
-                                    @change="toggleItem({{ $item->id }})">
-                                <div
-                                    class="w-11 h-6 bg-gray-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-600">
-                                </div>
-                            </label>
-                        </div>
-                    @empty
-                        <div class="p-10 text-center text-gray-400">Your menu is empty.</div>
-                    @endforelse
-                </div>
-            </div>
         </div>
     </div>
-
-    <script>
-        function dashboardManager() {
-            return {
-                toggleItem(itemId) {
-                    fetch(`/dashboard/items/${itemId}/toggle`, {
-                            method: 'POST',
-                            headers: {
-                                'Content-Type': 'application/json',
-                                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute(
-                                    'content')
-                            }
-                        })
-                        .catch(err => alert('Sync failed. Please refresh.'));
-                }
-            }
-        }
-    </script>
 @endsection

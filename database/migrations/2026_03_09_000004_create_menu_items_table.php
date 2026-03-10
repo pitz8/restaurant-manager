@@ -20,6 +20,7 @@ return new class extends Migration
             $table->string('image')->nullable();
             $table->boolean('is_available')->default(true);
             $table->integer('position')->default(0);
+            $table->json('tags')->nullable(); // JSON is better than a string for multiple tags
             $table->timestamps();
         });
     }

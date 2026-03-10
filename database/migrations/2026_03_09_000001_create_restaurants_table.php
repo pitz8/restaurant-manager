@@ -16,12 +16,22 @@ return new class extends Migration
             $table->string('name');
             $table->string('slug')->unique();
             $table->text('description')->nullable();
-            $table->string('logo')->nullable();
             $table->string('phone')->nullable();
             $table->string('email')->nullable();
             $table->text('address')->nullable();
             $table->string('theme')->default('modern');
             $table->string('google_maps_link')->nullable();
+            // Branding
+            $table->string('logo')->nullable();
+            $table->string('hero_image')->nullable();
+            $table->string('primary_color')->default('#4f46e5'); // Indigo 600
+            $table->string('font_family')->default('sans');
+            // SEO
+            $table->string('meta_title')->nullable();
+            $table->text('meta_description')->nullable();
+            // Socials
+            $table->string('instagram_url')->nullable();
+            $table->string('facebook_url')->nullable();
             $table->timestamps();
         });
     }

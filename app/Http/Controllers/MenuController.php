@@ -7,6 +7,7 @@ use App\Models\MenuItem;
 use App\Models\Restaurant;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
 
 class MenuController extends Controller
 {
@@ -72,6 +73,21 @@ class MenuController extends Controller
         return back()->with('success', 'Item added to menu!');
     }
 
+    public function updateItem(Request $request, MenuItem $item)
+    {
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+            'price' => 'required|numeric',
+            'tags' => 'nullable|array',
+            'tags.*' => [Rule::in(array_keys(MenuItem::AVAILABLE_TAGS))],
+        ]);
+
+        $validated['tags'] = $request->input('tags', []);
+        $item->update($validated);
+
+        return back()->with('success', 'Item updated!');
+    }
+
     public function reorderCategories(Request $request)
     {
         $ids = $request->ids; // Array of IDs in the new order
@@ -87,6 +103,17 @@ class MenuController extends Controller
         return response()->json(['success' => true]);
     }
 
+
+    public function reorderItems(Request $request)
+    {
+        $ids = $request->ids;
+
+        foreach ($ids as $index => $id) {
+            MenuItem::where('id', $id)->update(['position' => $index]);
+        }
+        return response()->json(['status' => 'success']);
+    }
+
     public function showMenu(Request $request, Restaurant $restaurant)
     {
         // 1. Get the menu
@@ -99,5 +126,60 @@ class MenuController extends Controller
         }
 
         return view('restaurant.menu', compact('restaurant', 'menu'));
+    }
+
+    public function updateTags(Request $request, MenuItem $item)
+    {
+        // 1. Security check
+        if ($item->category->menu->restaurant_id !== Auth::user()->restaurant_id) {
+            abort(403);
+        }
+
+        // 2. Simply grab the array from the request. 
+        // If no tags are selected, it defaults to an empty array [].
+        $item->tags = $request->input('tags', []);
+
+        // 3. Laravel will automatically JSON-encode this array because of the $cast in your Model
+        $item->save();
+
+        return back()->with('success', 'Menu item tags updated!');
+    }
+
+    public function toggleAvailability(Request $request, MenuItem $item)
+    {
+        // 1. Authorization (Security check)
+        if ($item->category->menu->restaurant_id !== Auth::user()->restaurant_id) {
+            abort(403);
+        }
+
+        // 2. Toggle availability
+        $item->is_available = !$item->is_available;
+        $item->save();
+
+        return back()->with('success', 'Item availability updated!');
+    }
+
+    public function destroyItem(MenuItem $item)
+    {
+        // Security: Ensure owner owns the restaurant
+        if ($item->category->menu->restaurant_id !== Auth::user()->restaurant_id) {
+            abort(403);
+        }
+
+        $item->delete();
+        return back()->with('success', 'Item removed from menu.');
+    }
+
+    public function destroyCategory(MenuCategory $category)
+    {
+        // Security: Ensure owner owns the restaurant linked to this category
+        if ($category->menu->restaurant_id !== Auth::user()->restaurant_id) {
+            abort(403);
+        }
+
+        // This will delete the category and (if configured in migration) its items
+        $category->delete();
+
+        return back()->with('success', 'Category and all its items removed.');
     }
 }
