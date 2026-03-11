@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Restaurant;
 use Illuminate\Http\Request;
 use SimpleSoftwareIO\QrCode\Facades\QrCode;
+use Storage;
 
 class RestaurantController extends Controller
 {
@@ -14,7 +15,17 @@ class RestaurantController extends Controller
         // is already set. If not, you can set it here manually:
         // app()->setLocale($lang ?? 'it');
 
-        return view('restaurant.home', compact('restaurant'));
+        $galleryImages = [];
+
+        if ($restaurant->subscription_level > 1) {
+            $path = "restaurants/{$restaurant->slug}/gallery";
+
+            if (Storage::disk('public')->exists($path)) {
+                $galleryImages = Storage::disk('public')->files($path);
+            }
+        }
+
+        return view('restaurant.home', compact('restaurant', 'galleryImages'));
     }
 
     public function showMenu(Restaurant $restaurant)

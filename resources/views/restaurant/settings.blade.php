@@ -39,6 +39,11 @@
                     class="w-full flex items-center px-4 py-3 text-sm font-semibold rounded-lg transition">
                     Media Assets
                 </button>
+                <button @click="tab = 'gallery'"
+                    :class="tab === 'gallery' ? 'bg-indigo-50 text-indigo-700' : 'text-slate-600 hover:bg-slate-50'"
+                    class="w-full flex items-center px-4 py-3 text-sm font-semibold rounded-lg transition">
+                    Gallery
+                </button>
             </div>
 
             {{-- Main Form Content --}}
@@ -248,6 +253,101 @@
                                 </div>
                             </div>
                         </div>
+
+                        <div class="border-t border-slate-200 pt-6">
+                            <label class="block text-sm font-bold text-slate-700 mb-3">Google Maps Embed Link</label>
+                            <div class="space-y-2">
+                                <input type="url" name="google_maps_link"
+                                    value="{{ $restaurant->google_maps_link ?? '' }}"
+                                    placeholder="https://maps.google.com/..."
+                                    class="w-full rounded-lg border-slate-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                                <p class="text-xs text-slate-500 flex items-start gap-2">
+                                    <svg class="w-4 h-4 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                    </svg>
+                                    Paste your Google Maps embed or share link here. You can get this from Google Maps by clicking "Share" and copying the link.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="border-t border-slate-200 pt-6">
+                            <h3 class="text-sm font-bold text-slate-700 mb-4">Contact Information</h3>
+                            <div class="space-y-4">
+                                <div>
+                                    <label class="block text-sm font-semibold text-slate-700 mb-2">Phone Number</label>
+                                    <input type="tel" name="phone"
+                                        value="{{ $restaurant->phone ?? '' }}"
+                                        placeholder="+39 123 456 7890"
+                                        class="w-full rounded-lg border-slate-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                                </div>
+
+                                <div>
+                                    <label class="block text-sm font-semibold text-slate-700 mb-2">Email Address</label>
+                                    <input type="email" name="email"
+                                        value="{{ $restaurant->email ?? '' }}"
+                                        placeholder="info@restaurant.com"
+                                        class="w-full rounded-lg border-slate-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                                </div>
+
+                                <div>
+                                    <label class="block text-sm font-semibold text-slate-700 mb-2">Street Address</label>
+                                    <textarea name="address" rows="3"
+                                        placeholder="123 Main Street, New York, NY 10001"
+                                        class="w-full rounded-lg border-slate-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">{{ $restaurant->address ?? '' }}</textarea>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {{-- Tab: Gallery --}}
+                    <div x-show="tab === 'gallery'" class="p-8 space-y-8">
+                        <div>
+                            <h3 class="text-lg font-bold text-slate-900 mb-4">Restaurant Photo Gallery</h3>
+                            <p class="text-sm text-slate-600 mb-6">Upload high-quality photos of your restaurant. They will be displayed in a horizontal scrollable gallery on your website.</p>
+                            
+                            <div class="space-y-4">
+                                {{-- Upload Area --}}
+                                <div class="border-2 border-dashed border-slate-300 rounded-xl p-8 text-center hover:border-indigo-400 transition">
+                                    <label class="cursor-pointer inline-flex flex-col items-center">
+                                        <svg class="w-12 h-12 text-slate-400 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                                        </svg>
+                                        <span class="text-sm font-semibold text-slate-700">Click to upload images or drag and drop</span>
+                                        <span class="text-xs text-slate-500 mt-1">PNG, JPG, WEBP up to 5MB each</span>
+                                        <input type="file" name="gallery[]" multiple accept="image/*" class="hidden" id="gallery-input">
+                                    </label>
+                                </div>
+
+                                {{-- Gallery Preview --}}
+                                <div>
+                                    <h4 class="text-sm font-bold text-slate-700 mb-3">Current Gallery</h4>
+                                    @if ($restaurant->gallery && count($restaurant->gallery) > 0)
+                                        <div class="flex gap-3 overflow-x-auto pb-2">
+                                            @foreach ($restaurant->gallery as $index => $image)
+                                                <div class="relative group flex-shrink-0">
+                                                    <img src="{{ asset("storage/restaurants/{$restaurant->slug}/gallery/{$image}") }}" 
+                                                        alt="Gallery image {{ $index + 1 }}" 
+                                                        class="h-24 w-32 object-cover rounded-lg border border-slate-200">
+                                                    <button type="button" onclick="removeGalleryImage('{{ $image }}')"
+                                                        class="absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-6 h-6 flex items-center justify-center opacity-0 group-hover:opacity-100 transition shadow-lg">
+                                                        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                                                            <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd" />
+                                                        </svg>
+                                                    </button>
+                                                </div>
+                                            @endforeach
+                                        </div>
+                                    @else
+                                        <div class="text-center py-8 bg-slate-50 rounded-lg border border-slate-200">
+                                            <p class="text-sm text-slate-500">No gallery images yet. Upload images to get started.</p>
+                                        </div>
+                                    @endif
+                                </div>
+
+                                {{-- Hidden input to track deletions --}}
+                                <input type="hidden" id="deleted-images" name="deleted_images" value="">
+                            </div>
+                        </div>
                     </div>
 
                     {{-- Footer --}}
@@ -261,4 +361,56 @@
             </div>
         </div>
     </div>
+
+    <script>
+        let deletedImages = [];
+
+        // Handle file input for gallery
+        document.getElementById('gallery-input')?.addEventListener('change', function(e) {
+            const form = this.closest('form');
+            // Files will be automatically submitted with the form
+        });
+
+        // Drag and drop functionality
+        const dropZone = document.querySelector('.border-dashed');
+        if (dropZone) {
+            dropZone.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                dropZone.classList.add('bg-indigo-50', 'border-indigo-400');
+            });
+
+            dropZone.addEventListener('dragleave', () => {
+                dropZone.classList.remove('bg-indigo-50', 'border-indigo-400');
+            });
+
+            dropZone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                dropZone.classList.remove('bg-indigo-50', 'border-indigo-400');
+                
+                const input = document.getElementById('gallery-input');
+                input.files = e.dataTransfer.files;
+                
+                // Trigger change event
+                input.dispatchEvent(new Event('change', { bubbles: true }));
+            });
+        }
+
+        function removeGalleryImage(filename) {
+            // Send AJAX request to delete the image
+            fetch('{{ route("gallery.delete", $restaurant) }}', {
+                method: 'POST',
+                headers: {
+                    'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ filename: filename })
+            }).then(response => response.json())
+              .then(data => {
+                  if (data.success) {
+                      location.reload();
+                  }
+              })
+              .catch(error => console.error('Error:', error));
+        }
+    </script>
 @endsection

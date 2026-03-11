@@ -14,6 +14,17 @@ class RestaurantSettingsController extends Controller
     public function edit()
     {
         $restaurant = Auth::user()->restaurant;
+        
+        // Get gallery images from storage directory
+        $galleryPath = "restaurants/{$restaurant->slug}/gallery";
+        $galleryImages = [];
+        
+        if (Storage::disk('public')->exists($galleryPath)) {
+            $files = Storage::disk('public')->files($galleryPath);
+            $galleryImages = array_map(fn($file) => basename($file), $files);
+        }
+        
+        $restaurant->gallery = $galleryImages;
 
         return view('restaurant.settings', compact('restaurant'));
     }
@@ -25,12 +36,17 @@ class RestaurantSettingsController extends Controller
         // 1. Validation Logic
         $rules = [
             'hero' => 'nullable|image|max:5000',
+            'gallery.*' => 'nullable|image|max:5000',
             'primary_color' => 'nullable|string|max:7',
             'font_family' => [
                 'nullable',
                 'string',
                 Rule::in(['sans', 'serif', 'display', 'monsterrat', 'handwriting', 'rust']),
             ],
+            'google_maps_link' => 'nullable|url',
+            'phone' => 'nullable|string|max:20',
+            'email' => 'nullable|email|max:255',
+            'address' => 'nullable|string|max:500',
 
             // IT is always allowed/required
             'name.it' => 'nullable|string|max:255',
@@ -80,6 +96,21 @@ class RestaurantSettingsController extends Controller
             }
         }
 
+        // 2b. Handle Gallery Uploads
+        if ($request->hasFile('gallery')) {
+            $galleryPath = "restaurants/{$restaurant->slug}/gallery";
+            
+            // Create directory if it doesn't exist
+            if (!Storage::disk('public')->exists($galleryPath)) {
+                Storage::disk('public')->makeDirectory($galleryPath);
+            }
+
+            foreach ($request->file('gallery') as $file) {
+                $filename = time() . '_' . Str::random(8) . '.' . $file->getClientOriginalExtension();
+                $file->storeAs($galleryPath, $filename, 'public');
+            }
+        }
+
         // 3. Security Filter: Only save what they paid for
         $allowedLangs = ['it'];
         if ($level >= 1) $allowedLangs[] = 'en';
@@ -96,9 +127,28 @@ class RestaurantSettingsController extends Controller
         // Non-translated fields
         $restaurant->primary_color = $request->input('primary_color');
         $restaurant->font_family = $request->input('font_family');
+        $restaurant->google_maps_link = $request->input('google_maps_link');
+        $restaurant->phone = $request->input('phone');
+        $restaurant->email = $request->input('email');
+        $restaurant->address = $request->input('address');
 
         $restaurant->save();
 
         return back()->with('success', 'Website updated successfully!');
+    }
+
+    public function deleteGalleryImage(Request $request)
+    {
+        $restaurant = Auth::user()->restaurant;
+        $filename = $request->input('filename');
+        
+        $imagePath = "restaurants/{$restaurant->slug}/gallery/{$filename}";
+        
+        if (Storage::disk('public')->exists($imagePath)) {
+            Storage::disk('public')->delete($imagePath);
+            return response()->json(['success' => true, 'message' => 'Image deleted successfully']);
+        }
+        
+        return response()->json(['success' => false, 'message' => 'Image not found'], 404);
     }
 }

@@ -7,9 +7,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\RestaurantSettingsController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
-});
+Route::redirect('/', '/login');
 
 Route::middleware(['auth'])->group(function () {
     // Dashboard
@@ -38,6 +36,7 @@ Route::middleware(['auth'])->group(function () {
     // We use a GET to show the page and a PUT to save the data
     Route::get('/dashboard/website', [RestaurantSettingsController::class, 'edit'])->name('website.edit');
     Route::put('/dashboard/website', [RestaurantSettingsController::class, 'updateBranding'])->name('website.update');
+    Route::post('/dashboard/gallery/{restaurant}/delete', [RestaurantSettingsController::class, 'deleteGalleryImage'])->name('gallery.delete');
 });
 
 Route::middleware('auth')->group(function () {
