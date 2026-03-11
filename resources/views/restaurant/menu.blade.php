@@ -6,8 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     {{-- Clean Accessors used here --}}
     <title>{{ $restaurant->name }} - Menu</title>
-
-    <script src="https://cdn.tailwindcss.com"></script>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
 
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Space+Mono&family=Inter:wght@400;700;900&family=Cormorant+Garamond:ital,wght@0,600;1,600&family=Montserrat:wght@900&family=Outfit:wght@300;800&family=Courier+Prime&display=swap" rel="stylesheet">
 
