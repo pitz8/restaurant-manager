@@ -8,8 +8,12 @@ use SimpleSoftwareIO\QrCode\Facades\QrCode;
 
 class RestaurantController extends Controller
 {
-    public function show(Restaurant $restaurant)
+    public function show($lang = null, Restaurant $restaurant)
     {
+        // If you followed the Middleware step earlier, the language 
+        // is already set. If not, you can set it here manually:
+        // app()->setLocale($lang ?? 'it');
+
         return view('restaurant.home', compact('restaurant'));
     }
 

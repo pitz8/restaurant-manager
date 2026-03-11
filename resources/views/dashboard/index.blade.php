@@ -1,4 +1,4 @@
-@extends('layouts.app')
+@extends('layouts.admin') {{-- Use your existing admin layout --}}
 
 @section('content')
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8" x-data="dashboardManager()">
@@ -8,7 +8,7 @@
                 <h1 class="text-3xl font-black text-gray-900">{{ $restaurant->name }}</h1>
                 <p class="text-gray-500 italic">Manage your digital menu and QR access</p>
             </div>
-            <a href="{{ url('/r/' . $restaurant->slug) }}" target="_blank"
+            <a href="{{ url((App::getLocale() ?? 'it') . '/r/' . $restaurant->slug) }}" target="_blank"
                 class="inline-flex items-center text-indigo-600 font-semibold hover:underline">
                 View Public Page
                 <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -106,7 +106,7 @@
                         <div class="absolute top-0 inset-x-0 h-6 bg-gray-800 rounded-b-3xl z-20 w-40 mx-auto"></div>
 
                         <div class="h-full w-full bg-white overflow-hidden">
-                            <iframe :src="'{{ url('/r/' . $restaurant->slug . '/menu') }}?preview_theme=' + preview"
+                            <iframe :src="'{{ url((App::getLocale() ?? 'it') . '/r/' . $restaurant->slug . '/menu') }}?preview_theme=' + preview"
                                 class="w-full h-full border-0 transition-opacity duration-300" title="Live Menu Preview">
                             </iframe>
                         </div>

@@ -1,4 +1,4 @@
-@extends('layouts.app')
+@extends('layouts.admin') {{-- Use your existing admin layout --}}
 
 @section('content')
     <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>

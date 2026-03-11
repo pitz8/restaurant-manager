@@ -13,25 +13,34 @@ return new class extends Migration
     {
         Schema::create('restaurants', function (Blueprint $table) {
             $table->id();
-            $table->string('name');
+            // Change these two to JSON
+            $table->json('name');
+            $table->json('description')->nullable();
+
             $table->string('slug')->unique();
-            $table->text('description')->nullable();
             $table->string('phone')->nullable();
             $table->string('email')->nullable();
             $table->text('address')->nullable();
             $table->string('theme')->default('modern');
             $table->string('google_maps_link')->nullable();
-            // Branding
-            $table->string('logo')->nullable();
-            $table->string('hero_image')->nullable();
-            $table->string('primary_color')->default('#4f46e5'); // Indigo 600
-            $table->string('font_family')->default('sans');
-            // SEO
-            $table->string('meta_title')->nullable();
-            $table->text('meta_description')->nullable();
+
             // Socials
             $table->string('instagram_url')->nullable();
             $table->string('facebook_url')->nullable();
+
+            // Branding & SEO
+            $table->string('hero_image')->nullable();
+            $table->string('logo')->nullable();
+            $table->string('primary_color')->default('#4f46e5');
+            $table->string('font_family')->default('sans');
+
+            // Premium Features
+            $table->integer('subscription_level')->default(0);
+
+            // SEO Specifics (These are already correct)
+            $table->json('meta_title')->nullable();
+            $table->json('meta_description')->nullable();
+
             $table->timestamps();
         });
     }

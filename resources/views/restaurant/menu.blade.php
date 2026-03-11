@@ -1,22 +1,21 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ str_replace('_', '-', App::getLocale()) }}">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    {{-- Clean Accessors used here --}}
     <title>{{ $restaurant->name }} - Menu</title>
+
     <script src="https://cdn.tailwindcss.com"></script>
 
-    <link
-        href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Space+Mono&family=Inter:wght@400;700;900&family=Cormorant+Garamond:ital,wght@0,600;1,600&family=Montserrat:wght@900&family=Outfit:wght@300;800&family=Courier+Prime&display=swap"
-        rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Space+Mono&family=Inter:wght@400;700;900&family=Cormorant+Garamond:ital,wght@0,600;1,600&family=Montserrat:wght@900&family=Outfit:wght@300;800&family=Courier+Prime&display=swap" rel="stylesheet">
 
     <style>
         * {
             user-select: none;
         }
 
-        /* Force CSS overrides for themes */
         .theme-elegant {
             font-family: 'Playfair Display', serif !important;
         }
@@ -59,7 +58,6 @@
 </head>
 
 @php
-    // Mapping themes to their specific Background & Text colors
     $themeStyles = [
         'modern' => 'background: #ffffff; color: #0f172a;',
         'elegant' => 'background: radial-gradient(circle at top, #1e293b 0%, #020617 100%); color: #fde68a;',
@@ -82,7 +80,6 @@
                 {{ $restaurant->name }}
             </h1>
 
-            {{-- Theme Specific Accents --}}
             @if ($restaurant->theme == 'botanical')
                 <span class="text-green-700 opacity-40">🌿 ━━━ 🌿</span>
             @elseif($restaurant->theme == 'neon')
@@ -98,17 +95,17 @@
             @endif
         </header>
 
-        {{-- Items Loop --}}
         @foreach ($menu->categories()->orderBy('position')->get() as $category)
             <section class="mb-14">
                 <h2
                     class="text-xl font-bold mb-8 @if ($restaurant->theme == 'bistro') border-double border-b-4 border-red-700 @else border-b border-current @endif pb-2 opacity-90 uppercase tracking-widest">
+                    {{-- Automagically translated category name --}}
                     {{ $category->name }}
                 </h2>
 
                 <div class="space-y-10">
                     @foreach ($category->items()->orderBy('position')->get() as $item)
-                        @if ($item->is_available == false)
+                        @if (!$item->is_available)
                             @continue
                         @endif
 
@@ -117,45 +114,55 @@
                             <div class="flex justify-between items-baseline gap-2">
                                 <h3
                                     class="font-bold text-lg leading-tight uppercase @if ($restaurant->theme == 'midnight') tracking-wide @endif">
+                                    {{-- Automagically translated item name --}}
                                     {{ $item->name }}
                                 </h3>
-                                {{-- Render Tags for Customers --}}
-                                <div class="flex flex-wrap gap-1 mt-1">
-                                    @if (is_array($item->tags) && count($item->tags) > 0)
-                                        @foreach ($item->tags as $tag)
-                                            @php
-                                                // Look up the colors from the Model, fallback to gray if not found
-                                                $colors =
-                                                    \App\Models\MenuItem::AVAILABLE_TAGS[$tag] ??
-                                                    'bg-slate-50 text-slate-500 border-slate-100';
-                                            @endphp
 
-                                            <span
-                                                class="{{ $colors }} text-[8px] px-1.5 py-0.5 rounded font-black uppercase tracking-tighter border">
-                                                {{ $tag }}
-                                            </span>
-                                        @endforeach
-                                    @endif
-                                </div>
                                 <div
                                     class="flex-grow border-b @if ($restaurant->theme == 'retro') border-dashed @else border-dotted @endif border-current opacity-20 mb-1">
                                 </div>
+
                                 <span class="font-black text-lg @if ($restaurant->theme == 'neon') text-cyan-400 @endif">
-                                    ${{ number_format($item->price, 2) }}
+                                    {{-- Use 180°C format or similar if needed, but for price, simple is better --}}
+                                    €{{ number_format($item->price, 2) }}
                                 </span>
                             </div>
+
                             @if ($item->description)
                                 <p
                                     class="text-sm opacity-60 italic mt-1 leading-relaxed @if ($restaurant->theme == 'botanical') text-green-800 @endif">
+                                    {{-- Automagically translated item description --}}
                                     {{ $item->description }}
                                 </p>
                             @endif
+
+                            {{-- Tags --}}
+                            <div class="flex flex-wrap gap-1 mt-2">
+                                @if (is_array($item->tags))
+                                    @foreach ($item->tags as $tag)
+                                        @php
+                                            $colors =
+                                                \App\Models\MenuItem::AVAILABLE_TAGS[$tag] ??
+                                                'bg-slate-50 text-slate-500 border-slate-100';
+                                        @endphp
+                                        <span
+                                            class="{{ $colors }} text-[8px] px-1.5 py-0.5 rounded font-black uppercase tracking-tighter border">
+                                            {{ $tag }}
+                                        </span>
+                                    @endforeach
+                                @endif
+                            </div>
                         </div>
                     @endforeach
                 </div>
             </section>
         @endforeach
     </div>
+
+    {{-- SEO Footer --}}
+    <footer class="text-center pb-12 opacity-40 text-[10px] uppercase tracking-widest">
+        &copy; {{ date('Y') }} {{ $restaurant->name }}
+    </footer>
 </body>
 
 </html>

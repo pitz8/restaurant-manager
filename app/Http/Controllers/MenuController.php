@@ -11,7 +11,7 @@ use Illuminate\Validation\Rule;
 
 class MenuController extends Controller
 {
-    public function show(Restaurant $restaurant)
+    public function show($lang = null, Restaurant $restaurant)
     {
         $menu = $restaurant->menus()->where('is_active', true)->with('categories.items')->first();
 

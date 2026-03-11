@@ -16,13 +16,33 @@ class DatabaseSeeder extends Seeder
     {
         // 1. Create Restaurant & User (Unchanged)
         $restaurant = Restaurant::create([
-            'name' => 'Pizzeria Roma',
+            // Name is now an array
+            'name' => [
+                'it' => 'Pizzeria Roma',
+                'en' => 'Roma Pizzeria',
+            ],
             'slug' => 'pizzeria-roma',
-            'description' => 'Authentic wood-fired pizzas and Italian classics.',
+            // Description is now an array
+            'description' => [
+                'it' => 'Autentiche pizze cotte nel forno a legna e classici della cucina italiana.',
+                'en' => 'Authentic wood-fired pizzas and Italian classics.',
+            ],
             'email' => 'hello@pizzeriaroma.com',
             'phone' => '+123456789',
             'address' => '123 Pizza Street, Food City',
             'google_maps_link' => 'https://maps.google.com',
+            'theme' => 'paper',
+            'subscription_level' => 2,
+
+            // Add these so they aren't null in the DB
+            'meta_title' => [
+                'it' => 'Pizzeria Roma | La Vera Pizza Napoletana',
+                'en' => 'Pizzeria Roma | Authentic Neapolitan Pizza',
+            ],
+            'meta_description' => [
+                'it' => 'Ordina online la migliore pizza cotta nel forno a legna.',
+                'en' => 'Order online the best wood-fired pizza in town.',
+            ],
         ]);
 
         User::factory()->create([
