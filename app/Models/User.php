@@ -22,7 +22,6 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
-        'restaurant_id',
     ];
 
     /**
@@ -49,10 +48,10 @@ class User extends Authenticatable
     }
 
     /**
-     * The restaurant this user belongs to.
+     * The restaurants this user owns.
      */
-    public function restaurant()
+    public function restaurants()
     {
-        return $this->belongsTo(Restaurant::class);
+        return $this->hasMany(Restaurant::class);
     }
 }

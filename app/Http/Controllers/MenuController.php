@@ -25,10 +25,8 @@ class MenuController extends Controller
     /**
      * ADMIN VIEW: Dashboard Menu Editor
      */
-    public function edit()
+    public function edit(Restaurant $restaurant)
     {
-        $restaurant = Auth::user()->restaurant;
-        // We get the first menu for this restaurant
         $menu = $restaurant->menus()->first();
 
         // If the menu isn't active, redirect them back with a message
@@ -95,7 +93,8 @@ class MenuController extends Controller
         foreach ($ids as $index => $id) {
             MenuCategory::where('id', $id)
                 ->whereHas('menu', function ($query) {
-                    $query->where('restaurant_id', Auth::user()->restaurant_id);
+                    // Check if the menu's restaurant belongs to the authenticated user
+                    $query->whereIn('restaurant_id', Auth::user()->restaurants->pluck('id'));
                 })
                 ->update(['position' => $index + 1]);
         }
@@ -130,8 +129,8 @@ class MenuController extends Controller
 
     public function updateTags(Request $request, MenuItem $item)
     {
-        // 1. Security check
-        if ($item->category->menu->restaurant_id !== Auth::user()->restaurant_id) {
+        // 1. Security check: Does the owner of this restaurant match the authenticated user?
+        if ($item->category->menu->restaurant->user_id !== Auth::user()->id) {
             abort(403);
         }
 
@@ -147,8 +146,8 @@ class MenuController extends Controller
 
     public function toggleAvailability(Request $request, MenuItem $item)
     {
-        // 1. Authorization (Security check)
-        if ($item->category->menu->restaurant_id !== Auth::user()->restaurant_id) {
+        // 1. Security check: Does the owner of this restaurant match the authenticated user?
+        if ($item->category->menu->restaurant->user_id !== Auth::id()) {
             abort(403);
         }
 
@@ -161,8 +160,8 @@ class MenuController extends Controller
 
     public function destroyItem(MenuItem $item)
     {
-        // Security: Ensure owner owns the restaurant
-        if ($item->category->menu->restaurant_id !== Auth::user()->restaurant_id) {
+        // 1. Security check: Does the owner of this restaurant match the authenticated user?
+        if ($item->category->menu->restaurant->user_id !== Auth::id()) {
             abort(403);
         }
 
@@ -173,7 +172,7 @@ class MenuController extends Controller
     public function destroyCategory(MenuCategory $category)
     {
         // Security: Ensure owner owns the restaurant linked to this category
-        if ($category->menu->restaurant_id !== Auth::user()->restaurant_id) {
+        if ($category->menu->restaurant->user_id !== Auth::id()) {
             abort(403);
         }
 

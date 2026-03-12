@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Restaurant;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
@@ -11,10 +12,8 @@ use Intervention\Image\Laravel\Facades\Image;
 
 class RestaurantSettingsController extends Controller
 {
-    public function edit()
+    public function edit(Restaurant $restaurant)
     {
-        $restaurant = Auth::user()->restaurant;
-        
         // Get gallery images from storage directory
         $galleryPath = "restaurants/{$restaurant->slug}/gallery";
         $galleryImages = [];
@@ -28,9 +27,8 @@ class RestaurantSettingsController extends Controller
 
         return view('restaurant.settings', compact('restaurant'));
     }
-    public function updateBranding(Request $request)
+    public function updateBranding(Request $request, Restaurant $restaurant)
     {
-        $restaurant = Auth::user()->restaurant;
         $level = $restaurant->subscription_level;
 
         // 1. Validation Logic
@@ -134,12 +132,11 @@ class RestaurantSettingsController extends Controller
 
         $restaurant->save();
 
-        return back()->with('success', 'Website updated successfully!');
+        return back()->with('tab', $request->input('current_tab'))->with('success', 'Website updated successfully!');
     }
 
-    public function deleteGalleryImage(Request $request)
+    public function deleteGalleryImage(Request $request, Restaurant $restaurant)
     {
-        $restaurant = Auth::user()->restaurant;
         $filename = $request->input('filename');
         
         $imagePath = "restaurants/{$restaurant->slug}/gallery/{$filename}";

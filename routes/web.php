@@ -12,31 +12,34 @@ Route::redirect('/', '/login');
 Route::middleware(['auth'])->group(function () {
     // Dashboard
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('/dashboard/{restaurant:slug}', [DashboardController::class, 'slugIndex'])->name('slug.dashboard');
 
-    // Menu Editor
-    Route::get('/dashboard/menu', [MenuController::class, 'edit'])->name('menu.edit');
+    Route::prefix('/dashboard/{restaurant:slug}')->group(function () {
+        // Menu Reordering
+        Route::post('/categories/reorder', [MenuController::class, 'reorderCategories'])->name('categories.reorder');
+        Route::post('/restaurant/theme', [DashboardController::class, 'updateTheme'])->name('restaurant.update-theme');
 
-    // Menu Reordering
-    Route::post('/dashboard/categories/reorder', [MenuController::class, 'reorderCategories'])->name('categories.reorder');
-    Route::post('/dashboard/restaurant/theme', [DashboardController::class, 'updateTheme'])->name('restaurant.update-theme');
+        // Categories
+        Route::post('/categories', [MenuController::class, 'storeCategory'])->name('categories.store');
+        Route::delete('/categories/{category}', [MenuController::class, 'destroyCategory'])->name('categories.destroy');
 
-    // Categories
-    Route::post('/dashboard/categories', [MenuController::class, 'storeCategory'])->name('categories.store');
-    Route::delete('/dashboard/categories/{category}', [MenuController::class, 'destroyCategory'])->name('categories.destroy');
+        // Items
+        Route::post('/items', [MenuController::class, 'storeItem'])->name('items.store');
+        Route::put('/items/{item}', [MenuController::class, 'updateItem'])->name('items.update');
+        Route::delete('/items/{item}', [MenuController::class, 'destroyItem'])->name('items.destroy');
+        Route::post('/items/{item}/toggle', [MenuController::class, 'toggleStatus'])->name('items.toggle');
+        Route::post('/items/{item}/toggleAvailability', [MenuController::class, 'toggleAvailability'])->name('items.toggleAvailability');
+        Route::post('/items/reorder', [MenuController::class, 'reorderItems'])->name('items.reorder');
 
-    // Items
-    Route::post('/dashboard/items', [MenuController::class, 'storeItem'])->name('items.store');
-    Route::put('/dashboard/items/{item}', [MenuController::class, 'updateItem'])->name('items.update');
-    Route::delete('/dashboard/items/{item}', [MenuController::class, 'destroyItem'])->name('items.destroy');
-    Route::post('/dashboard/items/{item}/toggle', [MenuController::class, 'toggleStatus'])->name('items.toggle');
-    Route::post('/dashboard/items/{item}/toggleAvailability', [MenuController::class, 'toggleAvailability'])->name('items.toggleAvailability');
-    Route::post('/dashboard/items/reorder', [MenuController::class, 'reorderItems'])->name('items.reorder');
+        // Microsite & Branding Settings
+        // We use a GET to show the page and a PUT to save the data
+        Route::get('/website', [RestaurantSettingsController::class, 'edit'])->name('website.edit');
+        Route::put('/website', [RestaurantSettingsController::class, 'updateBranding'])->name('website.update');
+        Route::post('/gallery/delete', [RestaurantSettingsController::class, 'deleteGalleryImage'])->name('gallery.delete');
 
-    // Microsite & Branding Settings
-    // We use a GET to show the page and a PUT to save the data
-    Route::get('/dashboard/website', [RestaurantSettingsController::class, 'edit'])->name('website.edit');
-    Route::put('/dashboard/website', [RestaurantSettingsController::class, 'updateBranding'])->name('website.update');
-    Route::post('/dashboard/gallery/{restaurant}/delete', [RestaurantSettingsController::class, 'deleteGalleryImage'])->name('gallery.delete');
+        // Menu Editor
+        Route::get('/menu', [MenuController::class, 'edit'])->name('menu.edit');
+    });
 });
 
 Route::middleware('auth')->group(function () {

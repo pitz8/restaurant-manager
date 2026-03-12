@@ -1,153 +1,56 @@
-@extends('layouts.admin') {{-- Use your existing admin layout --}}
+@extends('layouts.dashboard')
+
 @section('content')
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8" x-data="dashboardManager()">
+    <div class="min-h-screen bg-slate-50 py-12 px-6">
+        <div class="max-w-6xl mx-auto">
 
-        <div class="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-4">
-            <div>
-                <h1 class="text-3xl font-black text-gray-900">{{ $restaurant->name }}</h1>
-                <p class="text-gray-500 italic">{{ __('dashboard.overview.description') }}</p>
-            </div>
-            <a href="{{ url((App::getLocale() ?? 'it') . '/r/' . $restaurant->slug) }}" target="_blank"
-                class="inline-flex items-center text-indigo-600 font-semibold hover:underline">
-                {{ __('dashboard.overview.view_public_page') }}
-                <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
-                </svg>
-            </a>
-        </div>
-
-        <div class="space-y-6">
-
-            <div
-                class="rounded-xl border-l-8 {{ $stats['is_active'] ? 'bg-white border-green-500 shadow-sm' : 'bg-red-50 border-red-500' }} p-6">
-                <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-                    <div>
-                        <h3 class="text-lg font-bold text-gray-900">
-                            {{ __('dashboard.overview.service_status') }}:
-                            {{ $stats['is_active'] ? __('dashboard.overview.active') : __('dashboard.overview.upgrade_required') }}
-                        </h3>
-                        <p class="text-sm text-gray-600">
-                            {{ $stats['is_active'] ? __('dashboard.overview.service_status_desc') : __('dashboard.overview.menu_disabled_desc') }}
-                        </p>
-                    </div>
-                    <div>
-                        @if ($stats['is_active'])
-                            {{-- Active: Link to the Menu Editor --}}
-                            <a href="{{ route('menu.edit') }}"
-                                class="inline-block bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-2 rounded-lg font-bold text-sm transition shadow-lg text-center">
-                                {{ __('dashboard.overview.edit_menu') }}
-                            </a>
-                        @else
-                            {{-- Locked: Link to a Checkout/Pricing page (Placeholder for now) --}}
-                            <a href="#" onclick="alert('Redirecting to Stripe Checkout...')"
-                                class="inline-block bg-red-600 hover:bg-red-700 text-white px-6 py-2 rounded-lg font-bold text-sm transition shadow-lg animate-pulse text-center">
-                                💳 {{ __('dashboard.overview.upgrade_required') }}
-                            </a>
-                        @endif
-                    </div>
-                </div>
+            <div class="mb-10 text-center">
+                <h1 class="text-4xl font-black text-slate-900 tracking-tight">My Restaurants</h1>
+                <p class="text-slate-500 mt-2 text-lg">Select a property to manage its menu and settings</p>
             </div>
 
-            <div x-data="{
-                    selected: '{{ $restaurant->theme }}',
-                    preview: '{{ $restaurant->theme }}'
-                }" class="mt-10 grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                @foreach (Auth::user()->restaurants as $res)
+                    <a href="{{ url('/dashboard/' . $res->slug) }}"
+                        class="group relative h-64 rounded-3xl overflow-hidden shadow-lg transition-all duration-300 hover:-translate-y-2 hover:shadow-2xl">
 
-                <div class="space-y-4">
-                    <div class="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm">
-                        <h3 class="text-xs font-black text-gray-400 uppercase tracking-[0.2em] mb-6">
-                            {{ __('dashboard.overview.visual_identity') }}</h3>
+                        {{-- Background Hero Image --}}
+                        <img src="{{ $res->getHeroUrl() }}" alt="{{ $res->name }}"
+                            class="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110">
 
-                        <form action="{{ route('restaurant.update-theme') }}" method="POST"
-                            class="grid grid-cols-2 lg:grid-cols-2 gap-3">
-                            @csrf
-                            @php
-                                $allThemes = [
-                                    'modern' => ['color' => '#1e293b', 'tag' => 'Minimal'],
-                                    'elegant' => ['color' => '#fde68a', 'tag' => 'Luxury'],
-                                    'retro' => ['color' => '#fb923c', 'tag' => 'Diner'],
-                                    'paper' => ['color' => '#78716c', 'tag' => 'Classic'],
-                                    'midnight' => ['color' => '#0f172a', 'tag' => 'Sleek'],
-                                    'botanical' => ['color' => '#166534', 'tag' => 'Organic'],
-                                    'neon' => ['color' => '#d946ef', 'tag' => 'Cyber'],
-                                    'bistro' => ['color' => '#b91c1c', 'tag' => 'French'],
-                                ];
-                            @endphp
+                        {{-- Dark Gradient Overlay --}}
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent"></div>
 
-                            @foreach ($allThemes as $style => $info)
-                                            <button type="submit" name="theme" value="{{ $style }}"
-                                                class="relative flex flex-col p-4 rounded-xl border-2 transition-all text-left group
-                                {{ $restaurant->theme == $style ? 'border-indigo-600 bg-indigo-50' : 'border-gray-100 hover:border-indigo-200' }}">
-
-                                                <div class="flex justify-between w-full mb-2">
-                                                    <div class="w-3 h-3 rounded-full shadow-inner"
-                                                        style="background-color: {{ $info['color'] }}"></div>
-                                                    @if ($restaurant->theme == $style)
-                                                        <div class="w-2 h-2 rounded-full bg-indigo-600"></div>
-                                                    @endif
-                                                </div>
-
-                                                <span
-                                                    class="text-[10px] font-black uppercase tracking-widest text-gray-700">{{ $style }}</span>
-                                                <span
-                                                    class="text-[8px] text-gray-400 font-bold uppercase tracking-tighter">{{ $info['tag'] }}</span>
-                                            </button>
-                            @endforeach
-                        </form>
-                    </div>
-
-                    <div class="p-4 bg-indigo-900 rounded-xl text-white shadow-lg">
-                        <p class="text-xs font-bold opacity-80 uppercase tracking-tighter">
-                            {{ __('dashboard.overview.live_preview') }}</p>
-                    </div>
-                </div>
-
-                <div class="sticky top-8">
-                    <div
-                        class="relative mx-auto border-gray-800 bg-gray-800 border-[14px] rounded-[2.5rem] h-[600px] w-[300px] shadow-2xl overflow-hidden ring-4 ring-gray-700">
-                        <div class="absolute top-0 inset-x-0 h-6 bg-gray-800 rounded-b-3xl z-20 w-40 mx-auto"></div>
-
-                        <div class="h-full w-full bg-white overflow-hidden">
-                            <iframe
-                                :src="'{{ url((App::getLocale() ?? 'it') . '/r/' . $restaurant->slug . '/menu') }}?preview_theme=' + preview"
-                                class="w-full h-full border-0 transition-opacity duration-300" title="Live Menu Preview">
-                            </iframe>
+                        {{-- Content --}}
+                        <div class="absolute inset-0 p-8 flex flex-col justify-end">
+                            <h2 class="text-2xl font-black text-white mb-1">{{ $res->name }}</h2>
+                            <div class="flex items-center gap-2">
+                                <span class="inline-block w-2 h-2 rounded-full bg-green-400"></span>
+                                <p class="text-white/70 text-sm font-medium uppercase tracking-widest">Manage Dashboard</p>
+                            </div>
                         </div>
+
+                        {{-- Hover Border --}}
+                        <div
+                            class="absolute inset-0 border-4 border-transparent group-hover:border-white/20 rounded-3xl transition-colors">
+                        </div>
+                    </a>
+                @endforeach
+
+                {{-- Add New Restaurant Placeholder --}}
+                <a href="#"
+                    class="group h-64 rounded-3xl border-2 border-dashed border-slate-300 flex flex-col items-center justify-center gap-3 text-slate-400 hover:border-indigo-500 hover:text-indigo-500 hover:bg-indigo-50/50 transition-all">
+                    <div
+                        class="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center group-hover:bg-indigo-100">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                        </svg>
                     </div>
-                </div>
+                    <span class="font-bold">Add New Restaurant</span>
+                </a>
             </div>
 
-            <style>
-                /* Hide scrollbars inside the iframe for a cleaner look */
-                iframe::-webkit-scrollbar {
-                    display: none;
-                }
-            </style>
-
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
-                    <p class="text-xs font-bold text-gray-400 uppercase">{{ __('dashboard.overview.items_on_menu') }}</p>
-                    <p class="text-4xl font-black text-gray-900">{{ $stats['items_count'] }}</p>
-                </div>
-
-                <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
-                    <p class="text-xs font-bold text-gray-400 uppercase">{{ __('dashboard.overview.categories') }}</p>
-                    <p class="text-4xl font-black text-gray-900">{{ $stats['categories_count'] }}</p>
-                </div>
-
-                <div class="bg-indigo-900 p-4 rounded-xl shadow-md flex items-center justify-between text-white">
-                    <div>
-                        <p class="text-xs font-bold opacity-70 uppercase tracking-tighter">
-                            {{ __('dashboard.overview.scan_to_view') }}</p>
-                        <p class="text-lg font-bold">{{ __('dashboard.overview.qr_code') }}</p>
-                        <button
-                            class="text-[10px] underline opacity-50 hover:opacity-100 mt-1">{{ __('dashboard.overview.download_png') }}</button>
-                    </div>
-                    <div class="bg-white p-2 rounded-lg shadow-inner">
-                        {!! QrCode::size(60)->generate(url('/r/' . $restaurant->slug . '/menu')) !!}
-                    </div>
-                </div>
-            </div>
         </div>
     </div>
 @endsection

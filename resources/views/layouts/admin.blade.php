@@ -6,22 +6,37 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ config('app.name') }} Admin</title>
 
-    <script src="https://cdn.tailwindcss.com"></script>
     <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
 
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;900&family=Playfair+Display:wght@700;900&family=Calistoga&family=Montserrat:wght@700&family=Caveat:wght@700&family=Special+Elite&display=swap" rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;900&family=Playfair+Display:wght@700;900&family=Calistoga&family=Montserrat:wght@700&family=Caveat:wght@700&family=Special+Elite&display=swap"
+        rel="stylesheet">
     <style>
         body {
             font-family: 'Inter', sans-serif;
         }
+
+        /* Your custom styles below */
+        [x-cloak] {
+            display: none !important;
+        }
+
+        .preload * {
+            -webkit-transition: none !important;
+            -moz-transition: none !important;
+            -ms-transition: none !important;
+            -o-transition: none !important;
+        }
     </style>
+    <script src="https://cdn.tailwindcss.com"></script>
 </head>
 
 <body class="h-full" x-data="{ mobileMenu: false }">
 
-    <div x-show="mobileMenu" class="fixed inset-0 z-50 bg-slate-900/80 lg:hidden" @click="mobileMenu = false"></div>
+    <div x-show="mobileMenu" x-cloak class="fixed inset-0 z-50 bg-slate-900/80 lg:hidden" @click="mobileMenu = false">
+    </div>
 
-    <div :class="mobileMenu ? 'translate-x-0' : '-translate-x-full'"
+    <div x-cloak :class="mobileMenu ? 'translate-x-0' : '-translate-x-full'"
         class="fixed inset-y-0 z-50 flex w-72 flex-col transition-transform duration-300 lg:translate-x-0">
 
         <div class="flex grow flex-col gap-y-5 overflow-y-auto bg-slate-900 px-6 pb-4">
@@ -47,7 +62,7 @@
                             </li>
 
                             <li>
-                                <a href="{{ route('website.edit') }}"
+                                <a href="{{ route('website.edit', $restaurant) }}"
                                     class="{{ request()->routeIs('website.edit') ? 'bg-slate-800 text-white' : 'text-slate-400 hover:text-white hover:bg-slate-800' }} group flex gap-x-3 rounded-md p-2 text-sm font-semibold leading-6 transition">
                                     <svg class="h-6 w-6 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
                                         stroke="currentColor">
@@ -59,7 +74,7 @@
                             </li>
 
                             <li>
-                                <a href="{{ route('menu.edit') }}"
+                                <a href="{{ route('menu.edit', $restaurant) }}"
                                     class="{{ request()->routeIs('menu.edit') ? 'bg-slate-800 text-white' : 'text-slate-400 hover:text-white hover:bg-slate-800' }} group flex gap-x-3 rounded-md p-2 text-sm font-semibold leading-6 transition">
                                     <svg class="h-6 w-6 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
                                         stroke="currentColor">
@@ -116,11 +131,42 @@
 
         <main class="py-10">
             <div class="px-4 sm:px-6 lg:px-8">
-                @if (session('success'))
-                    <div class="mb-6 rounded-md bg-green-50 p-4 border border-green-200 text-sm text-green-700">
-                        {{ session('success') }}
+                <div x-data="{
+                    show: {{ session('success') ? 'true' : 'false' }},
+                    message: '{{ session('success') }}'
+                }" x-init="if (show) { setTimeout(() => show = false, 4000) }" x-show="show"
+                    x-transition:enter="transform ease-out duration-300 transition"
+                    x-transition:enter-start="translate-y-2 opacity-0 sm:translate-y-0 sm:translate-x-4"
+                    x-transition:enter-end="translate-y-0 opacity-100 sm:translate-x-0"
+                    x-transition:leave="transition ease-in duration-200" x-transition:leave-start="opacity-100"
+                    x-transition:leave-end="opacity-0"
+                    class="fixed top-6 right-6 z-[9999] w-full max-w-sm pointer-events-none" x-cloak>
+                    <div
+                        class="bg-white border border-slate-200 shadow-2xl rounded-2xl p-4 pointer-events-auto flex items-center gap-4">
+                        {{-- Success Icon --}}
+                        <div class="flex-shrink-0 w-10 h-10 bg-green-100 rounded-full flex items-center justify-center">
+                            <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor"
+                                viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M5 13l4 4L19 7" />
+                            </svg>
+                        </div>
+
+                        {{-- Text Content --}}
+                        <div class="flex-1">
+                            <p class="text-sm font-bold text-slate-900">Success</p>
+                            <p class="text-xs text-slate-500" x-text="message"></p>
+                        </div>
+
+                        {{-- Close Button --}}
+                        <button @click="show = false" class="text-slate-400 hover:text-slate-600">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                        </button>
                     </div>
-                @endif
+                </div>
 
                 @yield('content')
             </div>

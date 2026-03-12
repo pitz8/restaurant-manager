@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\MenuItem;
+use App\Models\Restaurant;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -11,9 +12,12 @@ class DashboardController extends Controller
     public function index()
     {
         $user = Auth::user();
-        $restaurant = $user->restaurant;
 
-        // Load the menu with counts for the stats
+        return view('dashboard.index');
+    }
+
+    public function slugIndex(Restaurant $restaurant)
+    {
         $menu = $restaurant->menus()->first();
 
         // Stats for the dashboard cards
@@ -23,16 +27,15 @@ class DashboardController extends Controller
             'is_active' => $menu ? (bool)$menu->is_active : false,
         ];
 
-        return view('dashboard.index', compact('restaurant', 'menu', 'stats'));
+        return view('dashboard.slug.index', compact('restaurant', 'menu', 'stats'));
     }
 
     public function toggleItem(MenuItem $item)
     {
         $user = Auth::user();
 
-        // Security: Ensure the item belongs to the user's restaurant
-        // We check this through the category -> menu -> restaurant relationship
-        if ($item->category->menu->restaurant_id !== $user->restaurant_id) {
+        // Check if the restaurant's user_id matches the current user's ID
+        if ($item->category->menu->restaurant->user_id !== $user->id) {
             return response()->json(['error' => 'Unauthorized'], 403);
         }
 
@@ -47,7 +50,7 @@ class DashboardController extends Controller
         ]);
     }
 
-    public function updateTheme(Request $request)
+    public function updateTheme(Request $request, Restaurant $restaurant)
     {
         // 1. Check if the data is arriving
         // dd($request->all()); 
@@ -55,8 +58,6 @@ class DashboardController extends Controller
         $request->validate([
             'theme' => 'required|in:modern,elegant,retro,paper,midnight,botanical,neon,bistro'
         ]);
-
-        $restaurant = Auth::user()->restaurant;
 
         // 2. Perform the update
         $restaurant->update([

@@ -12,6 +12,7 @@ class Restaurant extends Model
     use HasFactory;
 
     protected $fillable = [
+        'user_id',
         'name',
         'slug',
         'description',
@@ -24,8 +25,8 @@ class Restaurant extends Model
         'hero_image',
         'primary_color',
         'font_family',
-        'meta_title',        // Just the name here
-        'meta_description',  // Just the name here
+        'meta_title',
+        'meta_description',
         'subscription_level',
     ];
 
@@ -65,7 +66,7 @@ class Restaurant extends Model
      */
     public function getHeroAlt(): string
     {
-        return ($this->name) . " - " . ($this->description ?? $this->description);
+        return ($this->name) . " - " . $this->description;
     }
 
     /**

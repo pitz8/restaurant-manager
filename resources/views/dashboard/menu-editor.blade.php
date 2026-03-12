@@ -77,7 +77,7 @@
                             <div class="w-px h-3 bg-gray-200 mx-1"></div>
 
                             {{-- Delete Category --}}
-                            <form action="{{ route('categories.destroy', $category->id) }}" method="POST"
+                            <form action="{{ route('categories.destroy', [$restaurant, $category]) }}" method="POST"
                                 onsubmit="return confirm('Delete \'{{ $category->name }}\' and all items?')">
                                 @csrf
                                 @method('DELETE')
@@ -144,7 +144,7 @@
 
                                 <div class="col-span-4 flex items-center justify-end gap-2">
                                     {{-- Toggle Sold Out --}}
-                                    <form action="{{ route('items.toggleAvailability', $item->id) }}" method="POST">
+                                    <form action="{{ route('items.toggleAvailability', [$restaurant, $item]) }}" method="POST">
                                         @csrf
                                         <input type="hidden" name="type" value="sold_out">
                                         <button type="submit"
@@ -155,7 +155,7 @@
                                     </form>
 
                                     {{-- Delete Item --}}
-                                    <form action="{{ route('items.destroy', $item->id) }}" method="POST"
+                                    <form action="{{ route('items.destroy', [$restaurant, $item]) }}" method="POST"
                                         onsubmit="return confirm('Delete this item?')">
                                         @csrf
                                         @method('DELETE')
@@ -192,7 +192,7 @@
 
             <div
                 class="relative bg-white rounded-[2rem] shadow-[0_20px_50px_rgba(0,0,0,0.3)] max-w-md w-full overflow-hidden border border-white/20">
-                <form action="{{ route('categories.store') }}" method="POST">
+                <form action="{{ route('categories.store', $restaurant) }}" method="POST">
                     @csrf
                     <div class="p-8">
                         <div class="flex items-center gap-3 mb-6">
@@ -233,7 +233,7 @@
 
             <div class="relative bg-white rounded-[2.5rem] shadow-2xl max-w-lg w-full overflow-hidden">
                 {{-- DYNAMIC FORM ACTION --}}
-                <form :action="editingItem.id ? `/dashboard/items/${editingItem.id}` : '{{ route('items.store') }}'"
+                <form :action="editingItem.id ? `/dashboard/items/${editingItem.id}` : '{{ route('items.store', $restaurant) }}'"
                     method="POST">
                     @csrf
                     {{-- ADD PUT METHOD IF EDITING --}}
@@ -351,7 +351,7 @@
                         let ids = Array.from(categoryList.querySelectorAll('.category-item'))
                             .map(item => item.dataset.id);
 
-                        saveOrder('{{ route('categories.reorder') }}', ids);
+                        saveOrder('{{ route('categories.reorder', $restaurant) }}', ids);
                     }
                 });
             }
@@ -368,7 +368,7 @@
                         let ids = Array.from(itemList.querySelectorAll('.item-item'))
                             .map(item => item.dataset.id);
 
-                        saveOrder('{{ route('items.reorder') }}', ids);
+                        saveOrder('{{ route('items.reorder', $restaurant) }}', ids);
                     }
                 });
             });
